@@ -226,6 +226,14 @@ html[data-admin-theme="dark"] .nav-fixed #layoutSidenav_nav .sidenav {
   background: #040d12 !important;
 }
 
+html[data-admin-theme="dark"] .nav-fixed #layoutSidenav_nav .sidenav-footer.kh-sidenav-user {
+  background: #02080b;
+}
+
+html[data-admin-theme="dark"] .kh-sidenav-user__status {
+  border-color: #040d12;
+}
+
 html[data-admin-theme="dark"] .nav-fixed #layoutSidenav_content,
 html[data-admin-theme="dark"] .nav-fixed #layoutSidenav_content main {
   color: #dce8e9;

@@ -16,6 +16,11 @@
 
 <div class="kh-bo__form-card">
     <div class="kh-bo__grid">
+        <div class="kh-bo__section-label">
+            {{ __('ui.bo.compliance.form.section_record') }}
+            <span>{{ __('ui.bo.compliance.form.section_record_hint') }}</span>
+        </div>
+
         <div class="kh-bo__field kh-bo__field--wide">
             <span class="kh-bo__label">{{ __('ui.bo.compliance.form.logo') }}</span>
             <div class="kh-bo__logo-field">
@@ -113,6 +118,11 @@
             @enderror
         </div>
 
+        <div class="kh-bo__section-label">
+            {{ __('ui.bo.compliance.form.section_validity') }}
+            <span>{{ __('ui.bo.compliance.form.section_validity_hint') }}</span>
+        </div>
+
         <div class="kh-bo__field">
             <label class="kh-bo__label" for="issued_on">{{ __('ui.bo.compliance.form.issued_on') }}</label>
             <input @class(['kh-bo__control', 'is-invalid' => $errors->has('issued_on')])
@@ -145,6 +155,7 @@
     </div>
 
     <div class="kh-bo__form-actions">
+        <p class="kh-bo__form-note"><span class="kh-bo__required" aria-hidden="true">*</span> {{ __('ui.bo.required_note') }}</p>
         <a class="kh-bo__btn kh-bo__btn--ghost" href="{{ route('compliance.index') }}">{{ __('ui.bo.job_posts.form.cancel') }}</a>
         <button class="kh-bo__btn" type="submit">{{ $isEdit ? __('ui.bo.save') : __('ui.bo.billing.create_record') }}</button>
     </div>

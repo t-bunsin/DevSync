@@ -351,6 +351,7 @@
     </div>
 
     <div class="kh-bo__form-actions">
+        <p class="kh-bo__form-note"><span class="kh-bo__required" aria-hidden="true">*</span> {{ __('ui.bo.required_note') }}</p>
         <a class="kh-bo__btn kh-bo__btn--ghost" href="{{ route('job-posts.index') }}">{{ __('ui.bo.job_posts.form.cancel') }}</a>
         <button class="kh-bo__btn" type="submit">{{ $isEdit ? __('ui.bo.job_posts.form.save') : __('ui.bo.job_posts.form.create') }}</button>
     </div>

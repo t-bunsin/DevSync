@@ -337,7 +337,7 @@
                             id="collapsePages" data-bs-parent="#accordionSidenav">
                             <nav class="sidenav-menu-nested nav accordion" id="accordionSidenavPagesMenu">
                                 <!-- Nested Sidenav Accordion (Pages -> Account)-->
-                                <a class="nav-link collapsed {{ $khAccountActive ? 'active' : '' }}"
+                                <a class="nav-link collapsed {{ $khAccountActive ? 'kh-nav-parent-active' : '' }}"
                                     href="javascript:void(0);" data-bs-toggle="collapse"
                                     data-bs-target="#pagesCollapseAccount"
                                     aria-expanded="{{ $khAccountActive ? 'true' : 'false' }}"
@@ -621,12 +621,29 @@
                         @endif
                     </div>
                 </div>
-                <!-- Sidenav Footer-->
-                <div class="sidenav-footer">
-                    <div class="sidenav-footer-content">
-                        <div class="sidenav-footer-subtitle">{{ __('ui.admin.footer.logged_in_as') }}</div>
-                        <div class="sidenav-footer-title">{{ $adminFullName }}</div>
-                    </div>
+                <!-- Sidenav Footer: the signed-in account, with a shortcut to its
+                     profile and to the logout confirmation the topnav menu also opens. -->
+                <div class="sidenav-footer kh-sidenav-user">
+                    <a class="kh-sidenav-user__card" href="{{ route('profile') }}">
+                        <span class="kh-sidenav-user__avatar" aria-hidden="true">
+                            @if ($adminAvatar)
+                                <img src="{{ $adminAvatar }}" alt="">
+                            @else
+                                {{ $adminUser?->initials() ?? $adminInitial }}
+                            @endif
+                            <i class="kh-sidenav-user__status"></i>
+                        </span>
+                        <span class="kh-sidenav-user__meta">
+                            <span class="visually-hidden">{{ __('ui.admin.footer.logged_in_as') }}</span>
+                            <strong>{{ $adminFullName }}</strong>
+                            <small>{{ $adminUser?->primaryRole()?->label() ?? $adminUser?->email }}</small>
+                        </span>
+                    </a>
+                    <button class="kh-sidenav-user__logout" type="button" data-bs-toggle="modal"
+                        data-bs-target="#logoutModal" aria-label="{{ __('ui.admin.logout.confirm') }}"
+                        title="{{ __('ui.admin.logout.confirm') }}">
+                        <i data-feather="log-out"></i>
+                    </button>
                 </div>
             </nav>
         </div>

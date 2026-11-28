@@ -101,9 +101,12 @@
 
         <div class="kh-bo__field">
             <label class="kh-bo__label" for="email">{{ __('ui.bo.resumes.form.email') }}</label>
-            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('email')])
-                id="email" name="email" type="email" maxlength="255"
-                value="{{ old('email', $resume->email) }}" placeholder="{{ __('ui.bo.resumes.form.email_placeholder') }}">
+            <div class="kh-bo__input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+                <input @class(['kh-bo__control', 'is-invalid' => $errors->has('email')])
+                    id="email" name="email" type="email" maxlength="255"
+                    value="{{ old('email', $resume->email) }}" placeholder="{{ __('ui.bo.resumes.form.email_placeholder') }}">
+            </div>
             @error('email')
                 <span class="kh-bo__error">{{ $message }}</span>
             @enderror
@@ -111,9 +114,12 @@
 
         <div class="kh-bo__field">
             <label class="kh-bo__label" for="phone">{{ __('ui.bo.resumes.form.phone') }}</label>
-            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('phone')])
-                id="phone" name="phone" type="text" maxlength="40"
-                value="{{ old('phone', $resume->phone) }}" placeholder="(555) 555-5555">
+            <div class="kh-bo__input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z" /></svg>
+                <input @class(['kh-bo__control', 'is-invalid' => $errors->has('phone')])
+                    id="phone" name="phone" type="text" maxlength="40"
+                    value="{{ old('phone', $resume->phone) }}" placeholder="(555) 555-5555">
+            </div>
             @error('phone')
                 <span class="kh-bo__error">{{ $message }}</span>
             @enderror
@@ -121,9 +127,12 @@
 
         <div class="kh-bo__field">
             <label class="kh-bo__label" for="location">{{ __('ui.bo.resumes.form.location') }}</label>
-            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('location')])
-                id="location" name="location" type="text" maxlength="255"
-                value="{{ old('location', $resume->location) }}" placeholder="{{ __('ui.bo.resumes.form.location_placeholder') }}">
+            <div class="kh-bo__input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0114 0c0 4.9-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                <input @class(['kh-bo__control', 'is-invalid' => $errors->has('location')])
+                    id="location" name="location" type="text" maxlength="255"
+                    value="{{ old('location', $resume->location) }}" placeholder="{{ __('ui.bo.resumes.form.location_placeholder') }}">
+            </div>
             @error('location')
                 <span class="kh-bo__error">{{ $message }}</span>
             @enderror
@@ -380,6 +389,7 @@
     </div>
 
     <div class="kh-bo__form-actions">
+        <p class="kh-bo__form-note"><span class="kh-bo__required" aria-hidden="true">*</span> {{ __('ui.bo.required_note') }}</p>
         <a class="kh-bo__btn kh-bo__btn--ghost" href="{{ route('resumes.index') }}">{{ __('ui.bo.job_posts.form.cancel') }}</a>
         <button class="kh-bo__btn" type="submit">{{ $isEdit ? __('ui.bo.save') : __('ui.bo.billing.register_resume') }}</button>
     </div>

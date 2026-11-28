@@ -14,6 +14,11 @@
 
 <div class="kh-bo__form-card">
     <div class="kh-bo__grid">
+        <div class="kh-bo__section-label">
+            {{ __('ui.bo.companies.form.section_brand') }}
+            <span>{{ __('ui.bo.companies.form.section_brand_hint') }}</span>
+        </div>
+
         <div class="kh-bo__field kh-bo__field--wide">
             <span class="kh-bo__label">{{ __('ui.bo.companies.form.logo') }}</span>
             <div class="kh-bo__logo-field">
@@ -57,6 +62,11 @@
             @endif
 
             @error('cover') <span class="kh-bo__error">{{ $message }}</span> @enderror
+        </div>
+
+        <div class="kh-bo__section-label">
+            {{ __('ui.bo.companies.form.section_details') }}
+            <span>{{ __('ui.bo.companies.form.section_details_hint') }}</span>
         </div>
 
         <div class="kh-bo__field">
@@ -147,60 +157,91 @@
             @endif
         </div>
 
+        <div class="kh-bo__section-label">
+            {{ __('ui.bo.companies.form.section_contact') }}
+            <span>{{ __('ui.bo.companies.form.section_contact_hint') }}</span>
+        </div>
+
         <div class="kh-bo__field">
             <label class="kh-bo__label" for="email">{{ __('ui.bo.companies.form.email') }}</label>
-            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('email')])
-                id="email" name="email" type="email" maxlength="255"
-                value="{{ old('email', $company->email) }}" placeholder="{{ __('ui.bo.companies.form.email_placeholder') }}">
+            <div class="kh-bo__input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+                <input @class(['kh-bo__control', 'is-invalid' => $errors->has('email')])
+                    id="email" name="email" type="email" maxlength="255"
+                    value="{{ old('email', $company->email) }}" placeholder="{{ __('ui.bo.companies.form.email_placeholder') }}">
+            </div>
             @error('email') <span class="kh-bo__error">{{ $message }}</span> @enderror
         </div>
 
         <div class="kh-bo__field">
             <label class="kh-bo__label" for="phone">{{ __('ui.bo.companies.form.phone') }}</label>
-            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('phone')])
-                id="phone" name="phone" type="tel" maxlength="50"
-                value="{{ old('phone', $company->phone) }}" placeholder="+855 12 345 678">
+            <div class="kh-bo__input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z" /></svg>
+                <input @class(['kh-bo__control', 'is-invalid' => $errors->has('phone')])
+                    id="phone" name="phone" type="tel" maxlength="50"
+                    value="{{ old('phone', $company->phone) }}" placeholder="+855 12 345 678">
+            </div>
             @error('phone') <span class="kh-bo__error">{{ $message }}</span> @enderror
         </div>
 
         <div class="kh-bo__field">
             <label class="kh-bo__label" for="website">{{ __('ui.bo.companies.form.website') }}</label>
-            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('website')])
-                id="website" name="website" type="url" maxlength="255"
-                value="{{ old('website', $company->website) }}" placeholder="{{ __('ui.bo.companies.form.website_placeholder') }}">
+            <div class="kh-bo__input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 010 18M12 3a14 14 0 000 18" /></svg>
+                <input @class(['kh-bo__control', 'is-invalid' => $errors->has('website')])
+                    id="website" name="website" type="url" maxlength="255"
+                    value="{{ old('website', $company->website) }}" placeholder="{{ __('ui.bo.companies.form.website_placeholder') }}">
+            </div>
             @error('website') <span class="kh-bo__error">{{ $message }}</span> @enderror
         </div>
 
         <div class="kh-bo__field">
             <label class="kh-bo__label" for="facebook">{{ __('ui.bo.companies.form.facebook') }}</label>
-            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('facebook')])
-                id="facebook" name="facebook" type="url" maxlength="255"
-                value="{{ old('facebook', $company->facebook) }}" placeholder="{{ __('ui.bo.companies.form.facebook_placeholder') }}">
+            <div class="kh-bo__input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" /></svg>
+                <input @class(['kh-bo__control', 'is-invalid' => $errors->has('facebook')])
+                    id="facebook" name="facebook" type="url" maxlength="255"
+                    value="{{ old('facebook', $company->facebook) }}" placeholder="{{ __('ui.bo.companies.form.facebook_placeholder') }}">
+            </div>
             @error('facebook') <span class="kh-bo__error">{{ $message }}</span> @enderror
         </div>
 
         <div class="kh-bo__field">
             <label class="kh-bo__label" for="linkedin">{{ __('ui.bo.companies.form.linkedin') }}</label>
-            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('linkedin')])
-                id="linkedin" name="linkedin" type="url" maxlength="255"
-                value="{{ old('linkedin', $company->linkedin) }}" placeholder="{{ __('ui.bo.companies.form.linkedin_placeholder') }}">
+            <div class="kh-bo__input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></svg>
+                <input @class(['kh-bo__control', 'is-invalid' => $errors->has('linkedin')])
+                    id="linkedin" name="linkedin" type="url" maxlength="255"
+                    value="{{ old('linkedin', $company->linkedin) }}" placeholder="{{ __('ui.bo.companies.form.linkedin_placeholder') }}">
+            </div>
             @error('linkedin') <span class="kh-bo__error">{{ $message }}</span> @enderror
         </div>
 
         <div class="kh-bo__field">
             <label class="kh-bo__label" for="tiktok">{{ __('ui.bo.companies.form.tiktok') }}</label>
-            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('tiktok')])
-                id="tiktok" name="tiktok" type="url" maxlength="255"
-                value="{{ old('tiktok', $company->tiktok) }}" placeholder="{{ __('ui.bo.companies.form.tiktok_placeholder') }}">
+            <div class="kh-bo__input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 104 4V3c.5 2.5 2.5 4.5 5 5" /></svg>
+                <input @class(['kh-bo__control', 'is-invalid' => $errors->has('tiktok')])
+                    id="tiktok" name="tiktok" type="url" maxlength="255"
+                    value="{{ old('tiktok', $company->tiktok) }}" placeholder="{{ __('ui.bo.companies.form.tiktok_placeholder') }}">
+            </div>
             @error('tiktok') <span class="kh-bo__error">{{ $message }}</span> @enderror
         </div>
 
         <div class="kh-bo__field kh-bo__field--wide">
             <label class="kh-bo__label" for="address">{{ __('ui.bo.companies.form.address') }}</label>
-            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('address')])
-                id="address" name="address" type="text" maxlength="255"
-                value="{{ old('address', $company->address) }}" placeholder="{{ __('ui.bo.companies.form.address_placeholder') }}">
+            <div class="kh-bo__input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0114 0c0 4.9-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                <input @class(['kh-bo__control', 'is-invalid' => $errors->has('address')])
+                    id="address" name="address" type="text" maxlength="255"
+                    value="{{ old('address', $company->address) }}" placeholder="{{ __('ui.bo.companies.form.address_placeholder') }}">
+            </div>
             @error('address') <span class="kh-bo__error">{{ $message }}</span> @enderror
+        </div>
+
+        <div class="kh-bo__section-label">
+            {{ __('ui.bo.companies.form.profile') }}
+            <span>{{ __('ui.bo.companies.form.profile_hint') }}</span>
         </div>
 
         <div class="kh-bo__field kh-bo__field--wide">
@@ -209,13 +250,6 @@
                 id="description" name="description" maxlength="2000"
                 placeholder="{{ __('ui.bo.companies.form.about_placeholder') }}">{{ old('description', $company->description) }}</textarea>
             @error('description') <span class="kh-bo__error">{{ $message }}</span> @enderror
-        </div>
-
-        <div class="kh-bo__field kh-bo__field--wide">
-            <span class="kh-bo__label">{{ __('ui.bo.companies.form.profile') }}</span>
-            <span class="kh-bo__hint">
-                {{ __('ui.bo.companies.form.profile_hint') }}
-            </span>
         </div>
 
         @foreach ([
@@ -236,6 +270,7 @@
     </div>
 
     <div class="kh-bo__form-actions">
+        <p class="kh-bo__form-note"><span class="kh-bo__required" aria-hidden="true">*</span> {{ __('ui.bo.required_note') }}</p>
         <a class="kh-bo__btn kh-bo__btn--ghost" href="{{ route('companies') }}">{{ __('ui.bo.job_posts.form.cancel') }}</a>
         <button class="kh-bo__btn" type="submit">{{ $isEdit ? __('ui.bo.save') : __('ui.bo.companies.submit_create') }}</button>
     </div>

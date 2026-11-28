@@ -76,7 +76,6 @@
                                     id="photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp">
                                 <span class="kh-bo__hint">
                                     {{ __('ui.bo.profile.photo_rules') }}
-                                    Without one your initials are used.
                                 </span>
 
                                 @if ($user->avatar_url)
@@ -129,9 +128,12 @@
                         <label class="kh-bo__label" for="email">
                             {{ __('ui.bo.profile.email') }} <span class="kh-bo__required" aria-hidden="true">*</span>
                         </label>
-                        <input @class(['kh-bo__control', 'is-invalid' => $errors->has('email')])
-                            id="email" name="email" type="email" maxlength="255" required
-                            autocomplete="email" value="{{ old('email', $user->email) }}">
+                        <div class="kh-bo__input">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+                            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('email')])
+                                id="email" name="email" type="email" maxlength="255" required
+                                autocomplete="email" value="{{ old('email', $user->email) }}">
+                        </div>
                         @error('email')
                             <span class="kh-bo__error">{{ $message }}</span>
                         @enderror
@@ -139,9 +141,12 @@
 
                     <div class="kh-bo__field">
                         <label class="kh-bo__label" for="phone">{{ __('ui.bo.profile.phone') }}</label>
-                        <input @class(['kh-bo__control', 'is-invalid' => $errors->has('phone')])
-                            id="phone" name="phone" type="tel" maxlength="30"
-                            autocomplete="tel" value="{{ old('phone', $user->phone) }}">
+                        <div class="kh-bo__input">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z" /></svg>
+                            <input @class(['kh-bo__control', 'is-invalid' => $errors->has('phone')])
+                                id="phone" name="phone" type="tel" maxlength="30"
+                                autocomplete="tel" value="{{ old('phone', $user->phone) }}">
+                        </div>
                         @error('phone')
                             <span class="kh-bo__error">{{ $message }}</span>
                         @enderror
@@ -179,6 +184,7 @@
                 </div>
 
                 <div class="kh-bo__form-actions">
+                    <p class="kh-bo__form-note"><span class="kh-bo__required" aria-hidden="true">*</span> {{ __('ui.bo.required_note') }}</p>
                     <a class="kh-bo__btn kh-bo__btn--ghost" href="{{ route('home') }}">{{ __('ui.bo.job_posts.form.cancel') }}</a>
                     <button class="kh-bo__btn" type="submit">{{ __('ui.bo.save') }}</button>
                 </div>

@@ -74,8 +74,11 @@
   text-transform: uppercase;
 }
 
+/* Headings set their colour explicitly: the base theme's h1/h2 colour
+   otherwise wins over the inherited --kh-ink and goes dark-on-dark. */
 .kh-bo__head h1 {
   margin: 6px 0 0;
+  color: var(--kh-ink);
   font-size: clamp(1.3rem, 2vw, 1.7rem);
   font-weight: 600;
   letter-spacing: -0.045em;
@@ -143,61 +146,119 @@
 }
 
 /* Summary tiles
-   ------------------------------------------------------------------ */
+   ------------------------------------------------------------------
+   Separate cards, each led by a solid colour badge with the figure and label
+   beside it, and a faint ring of the same colour in the corner. The accent
+   comes from the icon variant the tile already carries, so the views need no
+   extra class; auto-fit takes any number of tiles. */
 .kh-bo__tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .kh-bo__tile {
+  --tile-accent: var(--kh-ocean);
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 16px 18px;
-  background: var(--kh-surface);
-  border: 1px solid var(--kh-line);
-  border-radius: 16px;
+  gap: 16px;
+  padding: 18px 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(180px 120px at 100% 0, color-mix(in srgb, var(--tile-accent) 10%, transparent), transparent 70%),
+    var(--kh-surface);
+  border: 1px solid color-mix(in srgb, var(--tile-accent) 14%, var(--kh-line));
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(16, 42, 67, 0.04);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 
-.kh-bo__tile-icon {
+/* Decorative ring tucked into the top-right corner. */
+.kh-bo__tile::after {
+  content: "";
+  position: absolute;
+  top: -46px;
+  right: -34px;
+  width: 120px;
+  height: 120px;
+  border: 16px solid color-mix(in srgb, var(--tile-accent) 7%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 300ms ease;
+}
+
+.kh-bo__tile:hover {
+  border-color: color-mix(in srgb, var(--tile-accent) 32%, var(--kh-line));
+  box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--tile-accent) 45%, transparent);
+  transform: translateY(-2px);
+}
+
+.kh-bo__tile:hover::after {
+  transform: scale(1.12);
+}
+
+.kh-bo__tile:has(.kh-bo__tile-icon--blue) { --tile-accent: var(--bo-blue); }
+.kh-bo__tile:has(.kh-bo__tile-icon--amber) { --tile-accent: var(--bo-amber); }
+.kh-bo__tile:has(.kh-bo__tile-icon--danger) { --tile-accent: var(--bo-danger); }
+
+/* The badge: filled accent with a white glyph. The variant classes only need
+   to set the accent; the tile picks it up through --tile-accent. */
+.kh-bo__tile-icon,
+.kh-bo__tile-icon--blue,
+.kh-bo__tile-icon--amber,
+.kh-bo__tile-icon--danger {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
-  color: var(--kh-ocean);
-  background: color-mix(in srgb, var(--kh-ocean) 12%, transparent);
-  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(145deg,
+      color-mix(in srgb, var(--tile-accent) 82%, #fff),
+      var(--tile-accent) 55%,
+      color-mix(in srgb, var(--tile-accent) 78%, #000));
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 8px 18px -8px color-mix(in srgb, var(--tile-accent) 70%, transparent);
 }
 
-.kh-bo__tile-icon--blue {
-  color: var(--bo-blue);
-  background: color-mix(in srgb, var(--bo-blue) 13%, transparent);
+.kh-bo__tile-icon svg {
+  width: 20px;
+  height: 20px;
 }
 
-.kh-bo__tile-icon--amber {
-  color: var(--bo-amber);
-  background: color-mix(in srgb, var(--bo-amber) 14%, transparent);
-}
-
-.kh-bo__tile-icon--danger {
-  color: var(--bo-danger);
-  background: color-mix(in srgb, var(--bo-danger) 13%, transparent);
+.kh-bo__tile > div {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
 }
 
 .kh-bo__tile strong {
   display: block;
-  font-size: 1.3rem;
+  color: var(--kh-ink);
+  font-size: 1.7rem;
   font-weight: 700;
-  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 
-.kh-bo__tile span {
+.kh-bo__tile > div > span {
+  overflow: hidden;
   color: var(--kh-muted);
-  font-size: 0.75rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Card + filters
@@ -206,6 +267,7 @@
   background: var(--kh-surface);
   border: 1px solid var(--kh-line);
   border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(16, 42, 67, 0.04), 0 14px 34px -18px rgba(16, 42, 67, 0.16);
   overflow: hidden;
 }
 
@@ -213,22 +275,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px 18px;
   flex-wrap: wrap;
-  padding: 18px 20px;
+  padding: 18px 22px;
   border-bottom: 1px solid var(--kh-line);
 }
 
 .kh-bo__card-head h2 {
   margin: 0;
+  color: var(--kh-ink);
   font-size: 1rem;
   font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .kh-bo__card-head p {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   color: var(--kh-muted);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 
 .kh-bo__tools {
@@ -268,8 +332,9 @@
 .kh-bo__pagination {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 14px 22px;
+  background: color-mix(in srgb, var(--kh-ink) 1.5%, var(--kh-surface));
   border-top: 1px solid var(--kh-line);
 }
 
@@ -282,9 +347,10 @@
   color: var(--kh-ink);
   background: var(--kh-surface);
   border: 1px solid var(--kh-line);
-  border-radius: 999px;
+  border-radius: 9px;
   text-decoration: none;
   flex: none;
+  transition: color 160ms ease, border-color 160ms ease;
 }
 
 .kh-bo__pagination-btn svg {
@@ -306,7 +372,7 @@
 .kh-bo__pagination-pages {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 .kh-bo__pagination-page {
@@ -317,19 +383,26 @@
   height: 32px;
   padding: 0 6px;
   color: var(--kh-muted);
-  border-radius: 999px;
-  font-size: 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 0.78rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
 }
 
 .kh-bo__pagination-page:hover {
   color: var(--kh-ink);
+  background: var(--kh-surface);
+  border-color: var(--kh-line);
 }
 
 .kh-bo__pagination-page.is-active {
   color: #fff;
   background: var(--kh-ocean);
+  border-color: var(--kh-ocean);
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--kh-ocean) 60%, transparent);
 }
 
 .kh-bo__pagination-ellipsis {
@@ -340,7 +413,8 @@
 .kh-bo__pagination-summary {
   margin-left: auto;
   color: var(--kh-muted);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -352,7 +426,8 @@
 .kh-bo__search input,
 .kh-bo__search select {
   min-width: 190px;
-  padding: 9px 13px;
+  height: 38px;
+  padding: 0 13px;
   color: var(--kh-ink);
   background: var(--kh-surface);
   border: 1px solid var(--kh-line);
@@ -410,27 +485,41 @@ html[data-admin-theme="dark"] .kh-bo__search select {
 
 .kh-bo__table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.83rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.82rem;
 }
 
 .kh-bo__table th {
-  padding: 12px 18px;
+  padding: 11px 16px;
   color: var(--kh-muted);
-  background: color-mix(in srgb, var(--kh-ink) 3%, transparent);
+  background: color-mix(in srgb, var(--kh-ink) 2.5%, var(--kh-surface));
   border-bottom: 1px solid var(--kh-line);
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-align: left;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .kh-bo__table td {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--kh-line);
+  padding: 14px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--kh-line) 70%, transparent);
   vertical-align: middle;
+  transition: background-color 140ms ease;
+}
+
+/* Extra room at the card's edges so the first and last columns don't sit on
+   the border. */
+.kh-bo__table th:first-child,
+.kh-bo__table td:first-child {
+  padding-left: 22px;
+}
+
+.kh-bo__table th:last-child,
+.kh-bo__table td:last-child {
+  padding-right: 22px;
 }
 
 .kh-bo__table tbody tr:last-child td {
@@ -439,6 +528,17 @@ html[data-admin-theme="dark"] .kh-bo__search select {
 
 .kh-bo__table tbody tr:hover td {
   background: color-mix(in srgb, var(--kh-ocean) 4%, transparent);
+}
+
+/* The hovered row gets a teal edge on the left. */
+.kh-bo__table tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--kh-teal, #1ca6a0);
+}
+
+/* The empty-state row is not a record: no hover. */
+.kh-bo__table tbody tr:hover td[colspan] {
+  background: transparent;
+  box-shadow: none;
 }
 
 /* Identity cell
@@ -454,15 +554,15 @@ html[data-admin-theme="dark"] .kh-bo__search select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
   overflow: hidden;
   color: var(--kh-ocean);
   background: color-mix(in srgb, var(--kh-ocean) 11%, transparent);
-  border: 1px solid var(--kh-line);
+  border: 1px solid color-mix(in srgb, var(--kh-ocean) 14%, var(--kh-line));
   border-radius: 11px;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -486,9 +586,10 @@ html[data-admin-theme="dark"] .kh-bo__search select {
 
 .kh-bo__ref {
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--kh-muted);
-  font-size: 0.73rem;
+  font-size: 0.71rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Posted column: a touch smaller than the rest of the row, and kept on one
@@ -521,10 +622,12 @@ html[data-admin-theme="dark"] .kh-bo__search select {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
+  line-height: 1.4;
   white-space: nowrap;
 }
 
@@ -621,7 +724,7 @@ html[data-admin-theme="dark"] .kh-bo__search select {
 .kh-bo__actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   justify-content: flex-end;
 }
 
@@ -632,8 +735,8 @@ html[data-admin-theme="dark"] .kh-bo__search select {
   width: 32px;
   height: 32px;
   color: var(--kh-muted);
-  background: transparent;
-  border: 1px solid var(--kh-line);
+  background: color-mix(in srgb, var(--kh-ink) 4%, transparent);
+  border: 1px solid transparent;
   border-radius: 9px;
   cursor: pointer;
   transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
@@ -662,6 +765,22 @@ html[data-admin-theme="dark"] .kh-bo__search select {
   border-color: var(--bo-blue);
 }
 
+.kh-bo__action:focus-visible {
+  outline: 2px solid var(--kh-ocean);
+  outline-offset: 2px;
+}
+
+.kh-bo__action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.kh-bo__action:disabled:hover {
+  color: var(--kh-muted);
+  background: color-mix(in srgb, var(--kh-ink) 4%, transparent);
+  border-color: transparent;
+}
+
 .kh-bo__action--danger:hover {
   color: var(--bo-danger);
   border-color: var(--bo-danger);
@@ -669,14 +788,33 @@ html[data-admin-theme="dark"] .kh-bo__search select {
 }
 
 .kh-bo__empty {
-  padding: 46px 20px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 52px 20px;
   color: var(--kh-muted);
+  font-size: 0.8rem;
   text-align: center;
+}
+
+.kh-bo__empty::before {
+  content: "";
+  width: 48px;
+  height: 48px;
+  margin-bottom: 10px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b8190' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center / 22px no-repeat,
+    color-mix(in srgb, var(--kh-ink) 5%, transparent);
+  border-radius: 14px;
+}
+
+.kh-bo__empty a {
+  color: var(--kh-ocean);
+  font-weight: 600;
 }
 
 .kh-bo__empty strong {
   display: block;
-  margin-bottom: 5px;
   color: var(--kh-ink);
   font-size: 0.95rem;
 }
@@ -700,22 +838,27 @@ html[data-admin-theme="dark"] .kh-bo__search select {
 /* Form
    ------------------------------------------------------------------ */
 .kh-bo__form-card {
-  padding: 24px;
+  --card-pad-t: 20px;
+  --card-pad-x: 22px;
+  --card-pad-b: 20px;
+  padding: var(--card-pad-t) var(--card-pad-x) var(--card-pad-b);
   background: var(--kh-surface);
   border: 1px solid var(--kh-line);
-  border-radius: 18px;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(16, 42, 67, 0.04), 0 14px 34px -18px rgba(16, 42, 67, 0.16);
+  counter-reset: kh-bo-step;
 }
 
 .kh-bo__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 14px 16px;
 }
 
 .kh-bo__field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .kh-bo__field--wide {
@@ -723,9 +866,10 @@ html[data-admin-theme="dark"] .kh-bo__search select {
 }
 
 .kh-bo__label {
-  color: var(--kh-ink);
-  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--kh-ink) 88%, var(--kh-muted));
+  font-size: 0.74rem;
   font-weight: 600;
+  letter-spacing: 0.005em;
 }
 
 .kh-bo__required {
@@ -734,32 +878,82 @@ html[data-admin-theme="dark"] .kh-bo__search select {
 
 .kh-bo__control {
   width: 100%;
-  padding: 11px 13px;
+  min-height: 38px;
+  padding: 7px 12px;
   color: var(--kh-ink);
-  background: var(--kh-surface);
-  border: 1px solid var(--kh-line);
-  border-radius: 11px;
-  font-size: 0.85rem;
+  background-color: color-mix(in srgb, var(--kh-ink) 2.5%, var(--kh-surface));
+  border: 1px solid color-mix(in srgb, var(--kh-ink) 4%, var(--kh-line));
+  border-radius: 9px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.kh-bo__control::placeholder {
+  color: color-mix(in srgb, var(--kh-muted) 75%, transparent);
+}
+
+.kh-bo__control:hover {
+  background-color: var(--kh-surface);
+  border-color: color-mix(in srgb, var(--kh-ink) 20%, var(--kh-line));
 }
 
 .kh-bo__control:focus {
-  outline: 3px solid color-mix(in srgb, var(--kh-ocean) 26%, transparent);
-  outline-offset: 1px;
+  outline: 0;
+  background-color: var(--kh-surface);
   border-color: var(--kh-ocean);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--kh-ocean) 15%, transparent);
+}
+
+/* Selects get the same caret as the list filters instead of the platform one,
+   so they match the inputs beside them. */
+select.kh-bo__control {
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b8190' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 13px;
+  appearance: none;
+  cursor: pointer;
+}
+
+html[data-admin-theme="dark"] select.kh-bo__control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239eb0b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: dark;
 }
 
 .kh-bo__control.is-invalid {
   border-color: var(--bo-danger);
 }
 
+.kh-bo__control.is-invalid:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bo-danger) 14%, transparent);
+}
+
 textarea.kh-bo__control {
-  min-height: 110px;
+  min-height: 92px;
   resize: vertical;
 }
 
 .kh-bo__hint {
   color: var(--kh-muted);
-  font-size: 0.74rem;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.kh-bo__hint a {
+  color: var(--kh-ocean);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+.kh-bo__hint a:hover {
+  text-decoration: underline;
+}
+
+html[data-admin-theme="dark"] .kh-bo__hint a {
+  color: #83ded8;
 }
 
 /* Marks a field that is published outside the hiring team — worth more than
@@ -771,7 +965,7 @@ textarea.kh-bo__control {
 
 .kh-bo__error {
   color: var(--bo-danger);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 600;
 }
 
@@ -786,24 +980,24 @@ textarea.kh-bo__control {
 }
 
 .kh-bo__password .kh-bo__control {
-  padding-right: 42px;
+  padding-right: 38px;
 }
 
 .kh-bo__password-toggle {
   position: absolute;
   top: 50%;
-  right: 6px;
+  right: 5px;
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   color: var(--kh-muted);
   background: none;
   border: 0;
-  border-radius: 9px;
+  border-radius: 7px;
   cursor: pointer;
 }
 
@@ -821,21 +1015,26 @@ textarea.kh-bo__control {
   display: flex;
   align-items: center;
   gap: 14px;
+  padding: 11px;
+  background: color-mix(in srgb, var(--kh-ink) 2%, transparent);
+  border: 1.5px dashed var(--kh-line);
+  border-radius: 13px;
 }
 
 .kh-bo__logo-preview {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 62px;
-  height: 62px;
+  width: 58px;
+  height: 58px;
   flex-shrink: 0;
   overflow: hidden;
   color: var(--kh-ocean);
-  background: color-mix(in srgb, var(--kh-ocean) 11%, transparent);
+  background: color-mix(in srgb, var(--kh-ocean) 11%, var(--kh-surface));
   border: 1px solid var(--kh-line);
-  border-radius: 14px;
-  font-size: 1rem;
+  border-radius: 13px;
+  box-shadow: 0 6px 16px -10px rgba(16, 42, 67, 0.35);
+  font-size: 1.05rem;
   font-weight: 700;
 }
 
@@ -848,19 +1047,91 @@ textarea.kh-bo__control {
 .kh-bo__checkbox {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: var(--kh-muted);
-  font-size: 0.77rem;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 11px;
+  color: var(--kh-ink);
+  background: color-mix(in srgb, var(--kh-ink) 3%, transparent);
+  border: 1px solid var(--kh-line);
+  border-radius: 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
 }
 
+/* File pickers: the platform button restyled as a ghost button. */
+input[type="file"].kh-bo__control {
+  padding: 4px;
+  color: var(--kh-muted);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+input[type="file"].kh-bo__control::file-selector-button {
+  margin-right: 10px;
+  padding: 5px 12px;
+  color: var(--kh-ink);
+  background: var(--kh-surface);
+  border: 1px solid var(--kh-line);
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+input[type="file"].kh-bo__control:hover::file-selector-button {
+  background: color-mix(in srgb, var(--kh-ocean) 9%, var(--kh-surface));
+  border-color: color-mix(in srgb, var(--kh-ocean) 40%, var(--kh-line));
+}
+
+.kh-bo__checkbox input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--kh-ocean);
+  cursor: pointer;
+}
+
+.kh-bo__checkbox:hover {
+  border-color: color-mix(in srgb, var(--kh-ocean) 35%, var(--kh-line));
+}
+
+.kh-bo__checkbox:has(input:checked) {
+  background: color-mix(in srgb, var(--kh-ocean) 8%, transparent);
+  border-color: color-mix(in srgb, var(--kh-ocean) 45%, var(--kh-line));
+}
+
+/* Card footer: a full-width strip on the card's bottom edge (negative margins
+   cancel the card padding), tinted like the tab strip at the top. It sticks
+   to the bottom of the viewport on long forms, so Save is always in reach,
+   but it stays part of the card rather than floating over it. */
 .kh-bo__form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 22px;
-  padding-top: 18px;
+  margin: 22px calc(-1 * var(--card-pad-x, 22px)) calc(-1 * var(--card-pad-b, 20px));
+  padding: 11px var(--card-pad-x, 22px);
+  background: color-mix(in srgb, color-mix(in srgb, var(--kh-ink) 2.5%, var(--kh-surface)) 94%, transparent);
   border-top: 1px solid var(--kh-line);
+  border-radius: 0 0 16px 16px;
+  backdrop-filter: blur(10px);
+}
+
+.kh-bo__form-actions .kh-bo__btn {
+  padding: 8px 15px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+}
+
+.kh-bo__form-actions .kh-bo__btn svg {
+  width: 15px;
+  height: 15px;
 }
 
 .kh-bo__errors {
@@ -1614,6 +1885,28 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
     grid-template-columns: 1fr;
   }
 
+  .kh-bo__form-card {
+    --card-pad-t: 16px;
+    --card-pad-x: 16px;
+    --card-pad-b: 16px;
+  }
+
+  .kh-bo__tabs {
+    flex-wrap: nowrap;
+    margin: -16px -16px 18px;
+    padding: 4px 10px 0;
+    overflow-x: auto;
+  }
+
+  .kh-bo__tab {
+    white-space: nowrap;
+  }
+
+  .kh-bo__form-actions .kh-bo__btn {
+    flex: 1;
+    justify-content: center;
+  }
+
   .kh-bo__card-head {
     align-items: stretch;
     flex-direction: column;
@@ -1647,6 +1940,16 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
     transform: none;
   }
 
+  .kh-bo__tile,
+  .kh-bo__tile::after {
+    transition: none;
+  }
+
+  .kh-bo__tile:hover,
+  .kh-bo__tile:hover::after {
+    transform: none;
+  }
+
   .kh-bo__linkchip:hover,
   .kh-bo__linkchip:focus-visible {
     transform: none;
@@ -1666,25 +1969,28 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
-  padding: 5px;
-  margin-bottom: 18px;
-  background: color-mix(in srgb, var(--kh-ink) 5%, transparent);
-  border-radius: 14px;
+  margin: calc(-1 * var(--card-pad-t, 20px)) calc(-1 * var(--card-pad-x, 22px)) 20px;
+  padding: 4px 14px 0;
+  background: color-mix(in srgb, var(--kh-ink) 2.5%, var(--kh-surface));
+  border-bottom: 1px solid var(--kh-line);
+  border-radius: 16px 16px 0 0;
 }
 
 .kh-bo__tab {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 18px;
+  margin-bottom: -1px;
+  padding: 11px 12px 10px;
   color: var(--kh-muted);
   background: transparent;
   border: 0;
-  border-radius: 10px;
-  font-size: 0.83rem;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-size: 0.79rem;
   font-weight: 600;
   cursor: pointer;
-  transition: color 160ms ease, background 160ms ease;
+  transition: color 160ms ease, border-color 160ms ease;
 }
 
 .kh-bo__tab:hover {
@@ -1692,13 +1998,15 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
 }
 
 .kh-bo__tab[aria-selected="true"] {
-  color: #fff;
-  background: var(--kh-ocean);
+  color: var(--kh-ocean);
+  background: transparent;
+  border-bottom-color: var(--kh-ocean);
 }
 
 .kh-bo__tab:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--kh-ocean) 30%, transparent);
-  outline-offset: 2px;
+  outline: 2px solid var(--kh-ocean);
+  outline-offset: -4px;
+  border-radius: 8px;
 }
 
 .kh-bo__tab-count {
@@ -1721,32 +2029,62 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
 
 .kh-bo__section-label {
   grid-column: 1 / -1;
-  padding-top: 6px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 12px;
+  padding-bottom: 12px;
   color: var(--kh-ink);
-  font-size: 0.82rem;
+  border-bottom: 1px solid var(--kh-line);
+  font-size: 0.9rem;
   font-weight: 700;
+  letter-spacing: -0.015em;
+  counter-increment: kh-bo-step;
+}
+
+.kh-bo__section-label::before {
+  content: counter(kh-bo-step);
+  grid-row: span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--kh-teal, #1ca6a0), var(--kh-ocean));
+  border-radius: 8px;
+  box-shadow: 0 5px 12px -6px color-mix(in srgb, var(--kh-ocean) 70%, transparent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Breathing room between one section's last field and the next heading. */
+.kh-bo__section-label:not(:first-child) {
+  margin-top: 12px;
 }
 
 .kh-bo__section-label span {
+  grid-column: 2;
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--kh-muted);
-  font-size: 0.75rem;
+  font-size: 0.71rem;
   font-weight: 400;
+  letter-spacing: 0;
 }
 
 /* Repeating form sections
    ------------------------------------------------------------------ */
 .kh-bo__repeater {
   margin-top: 22px;
-  padding-top: 6px;
-  border-top: 1px solid var(--kh-line);
 }
 
 .kh-bo__repeat-row {
   position: relative;
-  margin: 12px 0 0;
-  padding: 14px 16px 16px;
+  margin: 14px 0 0;
+  padding: 16px 18px 18px;
+  background: color-mix(in srgb, var(--kh-ink) 2%, transparent);
   border: 1px solid var(--kh-line);
   border-radius: 14px;
 }
@@ -1754,28 +2092,31 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
 .kh-bo__repeat-title {
   float: none;
   width: auto;
-  padding: 0 6px;
-  margin-left: -6px;
-  color: var(--kh-muted);
-  font-size: 0.74rem;
+  margin: 0 0 4px;
+  padding: 3px 10px;
+  color: var(--kh-ocean);
+  background: color-mix(in srgb, var(--kh-ocean) 10%, transparent);
+  border-radius: 999px;
+  font-size: 0.68rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .kh-bo__repeat-remove {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 26px;
-  height: 26px;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
   color: var(--kh-muted);
-  background: transparent;
+  background: var(--kh-surface);
   border: 1px solid var(--kh-line);
   border-radius: 8px;
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
 }
 
 .kh-bo__repeat-remove:hover {
@@ -2394,24 +2735,8 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
    ------------------------------------------------------------------
    A friendlier take on the plain kh-bo table for these short lists: a
    coloured monogram per row (hue set inline as --hue from the name), live
-   status dot, usage chip, creator avatar, and actions that sit back until
-   the row is hovered. Under 760px the rows stack into cards. */
-.kh-bo__card--catalog {
-  position: relative;
-  box-shadow: var(--kh-shadow);
-}
-
-.kh-bo__card--catalog::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, var(--kh-ocean), var(--kh-teal, #1ca6a0), var(--bo-blue));
-}
-
-.kh-bo__card--catalog .kh-bo__card-head {
-  padding: 22px 22px 18px;
-}
+   status dot, usage chip and creator avatar. Under 760px the rows stack
+   into cards. */
 
 .kh-cat__title h2 {
   display: flex;
@@ -2479,25 +2804,11 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
   filter: brightness(1.1);
 }
 
-/* Rows */
-.kh-cat th {
-  padding: 11px 22px;
-  background: transparent;
-  font-size: 0.66rem;
-}
-
+/* Rows: the shared table supplies spacing and the hover edge; the catalog
+   only tints them with the row's own hue. */
 .kh-cat td {
-  padding: 13px 22px;
-  transition: background 160ms ease;
-}
-
-.kh-cat tbody tr {
-  position: relative;
-}
-
-.kh-cat tbody tr td:first-child {
-  box-shadow: inset 3px 0 0 transparent;
-  transition: box-shadow 160ms ease, background 160ms ease;
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .kh-cat tbody tr:hover td {
@@ -2523,28 +2834,28 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   flex: none;
   color: hsl(var(--hue, 190) 65% 40%);
   background: linear-gradient(135deg,
       color-mix(in srgb, hsl(var(--hue, 190) 70% 55%) 22%, transparent),
       color-mix(in srgb, hsl(calc(var(--hue, 190) + 40) 70% 55%) 12%, transparent));
   border: 1px solid color-mix(in srgb, hsl(var(--hue, 190) 60% 50%) 28%, transparent);
-  border-radius: 12px;
-  font-size: 0.9rem;
+  border-radius: 11px;
+  font-size: 0.85rem;
   font-weight: 800;
-  transition: transform 200ms ease;
 }
 
-.kh-cat tbody tr:hover .kh-cat__monogram {
-  transform: rotate(-6deg) scale(1.06);
+/* The light-theme letter is too dark to read on the dark surface. */
+html[data-admin-theme="dark"] .kh-cat__monogram {
+  color: hsl(var(--hue, 190) 70% 72%);
 }
 
 .kh-cat__name {
   display: block;
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
 }
 
 .kh-cat__ref {
@@ -2565,9 +2876,10 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 11px 5px 9px;
+  padding: 4px 10px 4px 9px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2604,15 +2916,15 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
   to { transform: scale(2.8); opacity: 0; }
 }
 
-/* Usage */
+/* Usage: zero is plain muted text; a location in use gets the blue chip. */
 .kh-cat__usage {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  color: var(--kh-muted);
-  border: 1px dashed var(--kh-line);
-  border-radius: 9px;
+  color: color-mix(in srgb, var(--kh-muted) 80%, transparent);
+  border: 1px solid transparent;
+  border-radius: 8px;
   font-size: 0.78rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -2654,37 +2966,19 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
 
 .kh-cat__person.is-unknown {
   color: var(--kh-muted);
-  font-style: italic;
 }
 
 .kh-cat__person.is-unknown .kh-cat__avatar {
   color: var(--kh-muted);
-  background: transparent;
-  border: 1px dashed var(--kh-line);
-  font-style: normal;
+  background: color-mix(in srgb, var(--kh-ink) 5%, transparent);
 }
 
-/* Actions recede until the row is hovered or focused — only where hover
-   exists, so touch screens always see them. */
-@media (hover: hover) {
-  .kh-cat__actions {
-    opacity: 0.35;
-    transition: opacity 160ms ease;
-  }
-
-  .kh-cat tbody tr:hover .kh-cat__actions,
-  .kh-cat__actions:focus-within {
-    opacity: 1;
-  }
-}
+/* Actions stay at full strength: they used to fade to 35% until hover, which
+   left them looking disabled. */
 
 @media (prefers-reduced-motion: reduce) {
   .kh-cat__status.is-on .kh-cat__dot::after {
     animation: none;
-  }
-
-  .kh-cat tbody tr:hover .kh-cat__monogram {
-    transform: none;
   }
 }
 
@@ -2710,7 +3004,9 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
     overflow: hidden;
   }
 
-  .kh-cat td {
+  .kh-cat td,
+  .kh-cat td:first-child,
+  .kh-cat td:last-child {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2742,5 +3038,545 @@ a.kh-bo__contactrow:focus-visible .kh-bo__contactrow-go {
   .kh-cat__search input {
     flex: 1;
     width: auto;
+  }
+}
+
+/* User form (Users → Add / Edit)
+   ------------------------------------------------------------------
+   Numbered section cards on the left, a sticky side panel on the right with a
+   live preview of the account and the pre-save checklist. Role is a radio
+   group of cards; the password has a live rule checklist. Below 1200px the
+   side panel drops under the form. */
+.kh-uf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 20px;
+}
+
+.kh-uf__main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.kh-uf__section,
+.kh-uf__card {
+  background: var(--kh-surface);
+  border: 1px solid var(--kh-line);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(16, 42, 67, 0.04), 0 14px 34px -18px rgba(16, 42, 67, 0.16);
+}
+
+.kh-uf__section {
+  --card-pad-x: 22px;
+  --card-pad-b: 20px;
+  padding: 18px var(--card-pad-x) var(--card-pad-b);
+}
+
+.kh-uf__section-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 13px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--kh-line);
+}
+
+.kh-uf__step {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--kh-teal, #1ca6a0), var(--kh-ocean));
+  border-radius: 8px;
+  box-shadow: 0 5px 12px -6px color-mix(in srgb, var(--kh-ocean) 70%, transparent);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.kh-uf__section-head h2 {
+  margin: 1px 0 0;
+  color: var(--kh-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.kh-uf__section-head p {
+  margin: 2px 0 0;
+  color: var(--kh-muted);
+  font-size: 0.71rem;
+}
+
+/* A hint that belongs to the whole name row rather than to one field. */
+.kh-uf__under {
+  margin: -8px 0 0;
+}
+
+/* Input with a leading icon. Shared by every kh-bo form (email, phone,
+   website and social fields). */
+.kh-bo__input {
+  position: relative;
+}
+
+.kh-bo__input > svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 15px;
+  height: 15px;
+  color: var(--kh-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: color 160ms ease;
+}
+
+.kh-bo__input .kh-bo__control {
+  padding-left: 35px;
+}
+
+.kh-bo__input:focus-within > svg {
+  color: var(--kh-ocean);
+}
+
+/* Role cards */
+.kh-uf__roles {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kh-uf__roles legend {
+  float: none;
+  width: auto;
+  margin: 0 0 6px;
+  padding: 0;
+  line-height: inherit;
+}
+
+.kh-uf__role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.kh-uf__role {
+  --role-accent: var(--kh-ocean);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 11px 36px 11px 11px;
+  background: var(--kh-surface);
+  border: 1.5px solid var(--kh-line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.kh-uf__role--admin { --role-accent: var(--bo-danger); }
+.kh-uf__role--employer { --role-accent: var(--bo-blue); }
+
+/* The radio stays in the layout (visually hidden) so it keeps keyboard focus
+   and native required validation. */
+.kh-uf__role input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.kh-uf__role:hover {
+  border-color: color-mix(in srgb, var(--role-accent) 40%, var(--kh-line));
+}
+
+.kh-uf__role:has(input:checked) {
+  background: color-mix(in srgb, var(--role-accent) 5%, var(--kh-surface));
+  border-color: var(--role-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--role-accent) 13%, transparent);
+}
+
+.kh-uf__role:has(input:focus-visible) {
+  outline: 2px solid var(--role-accent);
+  outline-offset: 2px;
+}
+
+.kh-uf__role.is-invalid {
+  border-color: var(--bo-danger);
+}
+
+.kh-uf__role-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--role-accent);
+  background: color-mix(in srgb, var(--role-accent) 12%, transparent);
+  border-radius: 9px;
+}
+
+.kh-uf__role-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.kh-uf__role-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.kh-uf__role-body strong {
+  color: var(--kh-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.kh-uf__role-body span {
+  color: var(--kh-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.kh-uf__role-check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: transparent;
+  border: 1.5px solid var(--kh-line);
+  border-radius: 50%;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.kh-uf__role-check svg {
+  width: 11px;
+  height: 11px;
+}
+
+.kh-uf__role:has(input:checked) .kh-uf__role-check {
+  color: #fff;
+  background: var(--role-accent);
+  border-color: var(--role-accent);
+}
+
+/* Password checklist */
+.kh-uf__pw {
+  display: grid;
+  gap: 8px;
+  margin-top: -6px;
+}
+
+.kh-uf__pw .kh-bo__hint {
+  margin: 0;
+}
+
+.kh-uf__rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kh-uf__rules li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 5px 7px;
+  color: var(--kh-muted);
+  background: color-mix(in srgb, var(--kh-ink) 4%, transparent);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.kh-uf__rules li::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  flex: none;
+  border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 50%;
+}
+
+.kh-uf__rules li.is-met {
+  color: var(--kh-success, #16835e);
+  background: color-mix(in srgb, var(--kh-success, #16835e) 11%, transparent);
+}
+
+.kh-uf__rules li.is-met::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center / 9px no-repeat,
+    var(--kh-success, #16835e);
+  border-color: transparent;
+}
+
+.kh-uf__match {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bo-danger);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.kh-uf__match::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.kh-uf__match.is-ok {
+  color: var(--kh-success, #16835e);
+}
+
+.kh-uf__match[hidden] {
+  display: none;
+}
+
+/* Side panel */
+.kh-uf__side {
+  position: sticky;
+  top: 86px;
+  display: grid;
+  gap: 14px;
+}
+
+.kh-uf__card {
+  padding: 18px 20px 20px;
+}
+
+.kh-uf__card-kicker {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--kh-muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html[lang="kh"] .kh-uf__card-kicker {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.kh-uf__preview {
+  background:
+    radial-gradient(260px 140px at 100% 0, color-mix(in srgb, var(--kh-teal, #1ca6a0) 12%, transparent), transparent 70%),
+    var(--kh-surface);
+}
+
+.kh-uf__preview-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.kh-uf__preview-id > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.kh-uf__preview-id strong,
+.kh-uf__preview-id span:not(.kh-uf__avatar) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kh-uf__preview-id strong {
+  color: var(--kh-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.kh-uf__preview-id span:not(.kh-uf__avatar) {
+  color: var(--kh-muted);
+  font-size: 0.74rem;
+}
+
+.kh-uf__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(145deg, var(--kh-teal, #1ca6a0), var(--kh-ocean));
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--kh-teal, #1ca6a0) 14%, transparent);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.kh-uf__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kh-uf__preview-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--kh-line);
+}
+
+.kh-uf__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.kh-uf__tag--role {
+  color: var(--kh-ocean);
+  background: color-mix(in srgb, var(--kh-ocean) 10%, transparent);
+}
+
+.kh-uf__tag--status {
+  color: var(--kh-success, #16835e);
+  background: color-mix(in srgb, var(--kh-success, #16835e) 11%, transparent);
+}
+
+.kh-uf__tag--status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.kh-uf__tag--status[data-status="pending"],
+.kh-uf__tag--status[data-status="suspended"] {
+  color: var(--bo-amber);
+  background: color-mix(in srgb, var(--bo-amber) 13%, transparent);
+}
+
+.kh-uf__tag--status[data-status="banned"] {
+  color: var(--bo-danger);
+  background: color-mix(in srgb, var(--bo-danger) 11%, transparent);
+}
+
+.kh-uf__checklist {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: kh-uf-check;
+}
+
+.kh-uf__checklist li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  counter-increment: kh-uf-check;
+}
+
+.kh-uf__checklist li::before {
+  content: counter(kh-uf-check);
+  grid-row: span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--kh-ocean);
+  background: color-mix(in srgb, var(--kh-ocean) 11%, transparent);
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.kh-uf__checklist strong {
+  color: var(--kh-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.kh-uf__checklist span {
+  color: var(--kh-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 1200px) {
+  .kh-uf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kh-uf__side {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .kh-uf__section {
+    --card-pad-x: 16px;
+    --card-pad-b: 16px;
+    padding: 16px;
+  }
+
+  .kh-uf__side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+/* Left side of the shared action bar: the required-field key. */
+.kh-bo__form-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 auto 0 0;
+  color: var(--kh-muted);
+  font-size: 0.74rem;
+}
+
+.kh-bo__form-note svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--kh-success, #16835e);
+}
+
+@media (max-width: 760px) {
+  .kh-bo__form-note {
+    flex-basis: 100%;
+  }
+
+  .kh-bo__form-actions {
+    flex-wrap: wrap;
   }
 }
